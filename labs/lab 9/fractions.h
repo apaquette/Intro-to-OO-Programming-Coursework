@@ -1,0 +1,305 @@
+#ifndef FRACTIONS_H_INCLUDED
+#define FRACTIONS_H_INCLUDED
+#include<iostream>
+#include "getUserInput.h"
+
+using namespace std;
+
+//fraction struct with numerator, denomitanor, and whole number
+class Fraction{
+    friend ostream& operator<<(ostream&, const Fraction&);
+    friend istream& operator>>(istream&, Fraction&);
+    private:
+        int num, den, whole;
+        const static char slash;
+    public:
+        Fraction(int=0,int=1);
+        Fraction(int,int,int=1);
+        void reduceFraction();
+        void prepFraction();
+        void sumFractions (Fraction*, int);
+        void averageFractions (Fraction*, int, Fraction&);
+        void enterFractionValue (int, int, int);
+        void enterFractionValue (int, int);
+        float decCalc();
+
+        Fraction operator+(Fraction);
+        void operator+=(Fraction);
+        Fraction operator-(Fraction);
+        void operator-=(Fraction);
+        Fraction operator/(Fraction);
+        void operator/=(Fraction);
+        Fraction operator*(Fraction);
+        void operator*=(Fraction);
+        bool operator==(Fraction);
+        bool operator>(Fraction);
+        bool operator<(Fraction);
+ };
+
+const char Fraction::slash = '/';
+
+Fraction::Fraction (int num, int den){
+    this->whole = 0;
+    this->num = num;
+    this->den = den;
+    this->reduceFraction();
+}
+
+Fraction::Fraction (int whole, int num, int den){
+    this->whole = whole;
+    this->num = num;
+    this->den = den;
+    this->reduceFraction();
+}
+
+//this function will return the greatest common denominator
+int gcd(int x, int y){
+    if (y == 0)//if y is 0, x will be the greatest common denominator
+        return x;
+
+    return gcd(y, x%y);//call the function again and send the remainder of x/y as y
+}
+
+//this function will calculate the decimal value of a fraction
+float Fraction::decCalc (){//decimal conversion of a fraction
+    float x = (float)whole+(float)num/den;
+    return x;
+}
+
+//this function will simplify a given fraction
+void Fraction::reduceFraction (){
+    int cDen = gcd(num, den);       //determin the greated commond denominator
+    den /= cDen;
+    num /= cDen;
+
+    whole += num/den;  //sets whole numbers
+    num = num%den;    //sets numerator as the remainder
+
+    //sets negatives properly (whole numbers first, then numerator if no whole numbers)
+    if (whole < 0 || num < 0 || den < 0){
+        den = abs(den);
+        num = abs(num);
+        if (whole != 0 && whole > 0)    //if the numerator is not zero or negative, make it negative
+            whole *= -1;
+        else if (whole == 0)              //if there is no whole number, make the numerator negative
+            num *= -1;
+    }
+}
+
+//this function will prep fraction for mathematical operations
+void Fraction::prepFraction (){
+    if (whole < 0){
+        whole *= -1;
+        num += whole*den;
+        num *= -1;
+    }
+    else
+        num += whole*den;
+    whole = 0;
+}
+
+//calculate the sum of two fractions, simplify, and return the results
+Fraction Fraction::operator+ (Fraction f){
+    Fraction sum;
+
+    this->prepFraction();
+    f.prepFraction();
+
+    sum.num = num*(f.den) + f.num*(den);
+    sum.den = f.den*den;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+    sum.reduceFraction();
+
+    return sum;
+}
+
+//calculate the sum of two fractions, simplify, and return the results
+void Fraction::operator+= (Fraction f){
+    this->prepFraction();
+    f.prepFraction();
+
+    num = num*(f.den) + f.num*(den);
+    den = f.den*den;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+}
+
+//calculate the subtrahend of two fractions, simplify, and return the results
+Fraction Fraction::operator- (Fraction f){
+    Fraction subtrahend;
+
+    this->prepFraction();
+    f.prepFraction();
+
+    subtrahend.num = num*(f.den) - f.num*(den);
+    subtrahend.den = f.den*den;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+    subtrahend.reduceFraction();
+
+    return subtrahend;
+}
+
+//calculate the subtrahend of two fractions, simplify, and return the results
+void Fraction::operator-= (Fraction f){
+    this->prepFraction();
+    f.prepFraction();
+
+    num = num*(f.den) - f.num*(den);
+    den = f.den*den;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+}
+
+//calculate the product of given two fractions, simplify, and return the results
+Fraction Fraction::operator* (Fraction f){
+    Fraction product;
+
+    this->prepFraction();
+    f.prepFraction();
+
+    product.den = den*f.den;
+    product.num = num*f.num;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+    product.reduceFraction();
+
+    return product;
+}
+
+//calculate the product of given two fractions, simplify, and return the results
+void Fraction::operator*= (Fraction f){
+    this->prepFraction();
+    f.prepFraction();
+
+    den = den*f.den;
+    num = num*f.num;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+}
+
+//calculate the dividend of given two fractions, simplify, and return the results
+Fraction Fraction::operator/ (Fraction f){
+    Fraction dividend;
+
+    this->prepFraction();
+    f.prepFraction();
+
+    dividend.num = num*f.den;
+    dividend.den = den*f.num;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+    dividend.reduceFraction();
+
+    return dividend;
+}
+
+//calculate the dividend of given two fractions, simplify, and return the results
+void Fraction::operator/= (Fraction f){
+    this->prepFraction();
+    f.prepFraction();
+
+    num = num*f.den;
+    den = den*f.num;
+
+    //reduce all fractions
+    this->reduceFraction();
+    f.reduceFraction();
+}
+
+//compares two fractions and returns true if they match, false otherwise
+bool Fraction::operator==(Fraction f){
+    if(this->decCalc() == f.decCalc())
+        return true;
+    return false;
+}
+
+//compares two fractions and returns true if the first is greater, false otherwise
+bool Fraction::operator>(Fraction f){
+    if(this->decCalc() > f.decCalc())
+        return true;
+    return false;
+}
+
+//compares two fractions and returns true if the first is lesser, false otherwise
+bool Fraction::operator<(Fraction f){
+    if(this->decCalc() < f.decCalc())
+        return true;
+    return false;
+}
+
+//this function will output fractions
+ostream& operator<<(ostream& out, const Fraction& f){
+    if(f.whole != 0 || f.num == 0)//output whole numbers, only if there is no numerator, or the result is 0
+        out << f.whole;
+    if(f.whole !=0 && f.num !=0)
+        out << " ";
+    if (f.num != 0)//only output this if there is a fraction leftover
+        out << f.num << f.slash << f.den;
+    return out;
+}
+
+//get fraction values from user
+istream& operator>>(istream& in, Fraction& f){
+    f.whole = getInput("Enter the fraction's whole number: ");
+    f.num = getInput("Enter the fraction's numerator: ");
+    f.den = getInput("Enter the fraction's denominator: ",0);
+}
+
+//get fraction values
+void Fraction::enterFractionValue(int whole, int num, int den){
+    this->whole = whole;
+    this->num = num;
+    this->den = den;
+}
+
+//get fraction values (Num and Den only)
+void Fraction::enterFractionValue(int num, int den){
+    this->whole = 0;
+    this->num = num;
+    this->den = den;
+}
+
+//calculate the sum of a given array of fractions
+void Fraction::sumFractions (Fraction f[],int len){
+    whole = 0;
+    num = 0;
+    den = 1;
+
+    for(int i=0; i<len; i++)
+        *this += f[i];
+}
+
+//calculate the average of a given array of fractions
+void Fraction::averageFractions (Fraction f[], int len, Fraction &af){
+    Fraction df;    //divisor fraction
+
+    /*initialize divisor fraction
+    the average is fractions divided by number of fractions
+    arithmetically this is the same as multiplying 1/num of fractions*/
+    df.whole = 0;
+    df.num = 1;
+    df.den = len;
+
+    //calculate the average
+    af.sumFractions(f, len);
+    af *= df;
+}
+
+
+#endif // FRACTIONS_H_INCLUDED
